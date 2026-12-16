@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Core Features{% endblock %}
+
+{% block content %}
+<section class="features-header">
+    <div class="container text-center">
+        <h2>Intelligent Features for <span class="text-gradient">Modern Learners</span></h2>
+    </div>
+</section>
+
+<section class="features-detail">
+    <div class="container">
+        <!-- Feature 1 -->
+        <div class="feature-item">
+            <div class="feature-icon"><i class="fas fa-video"></i></div>
+            <div class="feature-text">
+                <h3>Multi-Modal Engagement Detection</h3>
+                <p>Our vision model analyzes eye-tracking metrics and behavioral patterns to determine engagement in real-time. It differentiates between confusion, active learning, and distraction.</p>
+            </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-item reversed">
+            <div class="feature-icon"><i class="fas fa-route"></i></div>
+            <div class="feature-text">
+                <h3>DRL Curriculum Sequencing</h3>
+                <p>Using a Deep Q-Network (DQN), the system makes autonomous decisions on what activity to show next. It balances short-term engagement with long-term knowledge retention.</p>
+            </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-item">
+            <div class="feature-icon"><i class="fas fa-chart-area"></i></div>
+            <div class="feature-text">
+                <h3>Granular Learning Analytics</h3>
+                <p>Every interaction is logged and visualized. Students can see their engagement trends and knowledge growth over time through their personal dashboard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.features-header { padding: 6rem 0 3rem; }
+.features-detail { padding-bottom: 6rem; }
+.feature-item { display: flex; align-items: center; gap: 4rem; margin-bottom: 6rem; padding: 3rem; background: var(--glass); border-radius: 2.5rem; border: 1px solid var(--glass-border); }
+.feature-item.reversed { flex-direction: row-reverse; }
+.feature-icon { width: 100px; height: 100px; background: var(--bg-card); border-radius: 2rem; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: var(--accent); border: 1px solid var(--primary); }
+.feature-text h3 { font-size: 1.75rem; margin-bottom: 1rem; }
+.feature-text p { color: var(--text-muted); font-size: 1.1rem; }
+</style>
+{% endblock %}

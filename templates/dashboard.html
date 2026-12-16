@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-header">
+            <h2>Welcome, {{ session.get('username') }}</h2>
+            <p>Here's how your learning journey is progressing.</p>
+        </div>
+
+        <div class="stats-overview">
+            <div class="stat-card">
+                <i class="fas fa-graduation-cap"></i>
+                <div class="stat-info">
+                    <h4>Total Sessions</h4>
+                    <span class="stat-value">{{ logs|length }}</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock"></i>
+                <div class="stat-info">
+                    <h4>Learning Hours</h4>
+                    <span class="stat-value">{{ (logs|length * 0.5)|round(1) }}h</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-heart"></i>
+                <div class="stat-info">
+                    <h4>Avg Engagement</h4>
+                    <span class="stat-value">{% if logs %}{{ (logs|map(attribute='engagement')|sum / logs|length * 100)|round }}%{% else %}0%{% endif %}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="logs-container">
+            <h3>Recent Learning interactions</h3>
+            <div class="table-wrapper">
+                <table class="logs-table">
+                    <thead>
+                        <tr>
+                            <th>Action Taken</th>
+                            <th>Engagement</th>
+                            <th>Score</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs[:10] %}
+                        <tr>
+                            <td><span class="action-tag">{{ log.action }}</span></td>
+                            <td>
+                                <div class="mini-bar">
+                                    <div class="fill" style="width: {{ (log.engagement * 100)|round }}%"></div>
+                                </div>
+                                {{ (log.engagement * 100)|round }}%
+                            </td>
+                            <td>{{ log.score }}</td>
+                            <td class="time text-muted">{{ log.timestamp }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center">No interactions logged yet. Start learning to see data!</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.dashboard-section { padding: 4rem 0; }
+.dashboard-header { margin-bottom: 3rem; }
+.stats-overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-bottom: 4rem; }
+.stat-card { background: var(--bg-card); padding: 2rem; border-radius: 1.5rem; border: 1px solid var(--glass-border); display: flex; align-items: center; gap: 1.5rem; }
+.stat-card i { font-size: 2.5rem; color: var(--primary); }
+.stat-value { font-size: 2rem; font-weight: 700; color: var(--text-main); }
+.logs-container { background: var(--bg-card); padding: 2rem; border-radius: 1.5rem; border: 1px solid var(--glass-border); }
+.table-wrapper { overflow-x: auto; margin-top: 1.5rem; }
+.logs-table { width: 100%; border-collapse: collapse; }
+.logs-table th { text-align: left; padding: 1rem; color: var(--text-muted); font-weight: 500; border-bottom: 1px solid var(--glass-border); }
+.logs-table td { padding: 1.2rem 1rem; border-bottom: 1px solid var(--glass); }
+.action-tag { background: var(--glass); color: var(--accent); padding: 0.2rem 0.8rem; border-radius: 1rem; font-size: 0.85rem; }
+.mini-bar { width: 60px; height: 6px; background: var(--bg-dark); border-radius: 10px; display: inline-block; margin-right: 10px; overflow: hidden; }
+.mini-bar .fill { height: 100%; background: var(--primary); }
+.text-center { text-align: center; color: var(--text-muted); padding: 3rem !important; }
+</style>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Smart Education for Everyone{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div class="hero-text">
+            <span class="badge">Next-Gen Learning Analytics</span>
+            <h1>Unlock Your Potential with <span class="text-gradient">Multi-Modal AI</span></h1>
+            <p>Experience an education platform that adapts to you in real-time. Using Deep Reinforcement Learning and Computer Vision to sense your engagement and optimize your curriculum.</p>
+            <div class="hero-btns">
+                {% if session.get('user_id') %}
+                <a href="/learning" class="btn btn-primary">Resume Learning</a>
+                <a href="/dashboard" class="btn btn-outline">My Dashboard</a>
+                {% else %}
+                <a href="/register" class="btn btn-primary">Get Started Free</a>
+                <a href="/about" class="btn btn-outline">Learn More</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="floating-card c1"><i class="fas fa-chart-bar"></i> 92% Accuracy</div>
+            <div class="floating-card c2"><i class="fas fa-bolt"></i> Real-time Adaption</div>
+            <div class="ai-orb"></div>
+        </div>
+    </div>
+</section>
+
+<section class="domain-info">
+    <div class="container">
+        <div class="section-header">
+            <h2>Human-Centric AI Education</h2>
+            <p>Bridging the gap between static content and personal potential.</p>
+        </div>
+        <div class="card-grid">
+            <div class="info-card">
+                <i class="fas fa-eye"></i>
+                <h3>Visual Analytics</h3>
+                <p>Advanced CNN models detect engagement levels through behavioral cues and focus patterns.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-brain"></i>
+                <h3>RL Decision Engine</h3>
+                <p>DQN agents personalize activity sequencing based on your unique responses and history.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-sync"></i>
+                <h3>Closed-Loop System</h3>
+                <p>A continuous feedback loop that ensures you're always challenged, but never overwhelmed.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.text-gradient { background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero-section { padding: 8rem 0; background: radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.1), transparent); }
+.hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: center; }
+.hero-text h1 { font-size: 4rem; line-height: 1.1; margin: 1.5rem 0; }
+.badge { background: var(--glass); padding: 0.5rem 1rem; border-radius: 2rem; color: var(--accent); font-size: 0.85rem; border: 1px solid var(--glass-border); font-weight: 600; }
+.hero-btns { display: flex; gap: 1.5rem; margin-top: 2.5rem; }
+.hero-image { position: relative; display: flex; justify-content: center; }
+.ai-orb { width: 350px; height: 350px; background: radial-gradient(circle, var(--primary), var(--secondary)); filter: blur(80px); opacity: 0.4; border-radius: 50%; animation: pulse 6s infinite alternate; }
+@keyframes pulse { from { transform: scale(1); opacity: 0.4; } to { transform: scale(1.2); opacity: 0.6; } }
+.floating-card { position: absolute; background: var(--bg-card); padding: 1rem 1.5rem; border-radius: 1rem; border: 1px solid var(--glass-border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 10; display: flex; align-items: center; gap: 1rem; font-weight: 600; }
+.c1 { top: 10%; right: 0; animation: float 4s infinite ease-in-out; }
+.c2 { bottom: 20%; left: 0; animation: float 4s infinite ease-in-out reverse; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+.section-header { text-align: center; margin-bottom: 4rem; }
+.section-header h2 { font-size: 2.5rem; }
+.card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+.info-card { background: var(--bg-card); padding: 3rem 2rem; border-radius: 2rem; border: 1px solid var(--glass-border); transition: all 0.3s; }
+.info-card:hover { transform: translateY(-10px); border-color: var(--primary); }
+.info-card i { font-size: 2.5rem; color: var(--primary); margin-bottom: 1.5rem; }
+</style>
+{% endblock %}

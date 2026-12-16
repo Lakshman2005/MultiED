@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}Adaptive Learning{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js for real-time visualization -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="learning-section">
+    <div class="container">
+        <div class="learning-grid">
+            <!-- Left: Content Area -->
+            <div class="content-panel">
+                <div class="panel-header">
+                    <span class="status-badge" id="current-action">Initializing...</span>
+                    <h2 id="content-title">Welcome to your Session</h2>
+                </div>
+                
+                <div class="video-container">
+                    <!-- Simulated Video Lecture / Interactive Content -->
+                    <div id="video-placeholder" class="video-placeholder">
+                        <i class="fas fa-play-circle bounce"></i>
+                        <p>Preparing personalized content...</p>
+                    </div>
+                    <video id="video-embed" style="display:none;" width="100%" height="400" controls>
+                        <source id="video-source" src="" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+
+                <div class="interaction-controls">
+                    <div class="quiz-area" id="quiz-container" style="display:none;">
+                        <h3>Quick Check</h3>
+                        <p id="quiz-question">How are you feeling about this topic?</p>
+                        <div class="quiz-options">
+                            <button class="btn btn-outline quiz-btn" onclick="submitFeedback(1.0, 100)">Very Clear</button>
+                            <button class="btn btn-outline quiz-btn" onclick="submitFeedback(0.7, 70)">Somewhat Clear</button>
+                            <button class="btn btn-outline quiz-btn" onclick="submitFeedback(0.3, 40)">Confused</button>
+                        </div>
+                    </div>
+                    <div class="navigation-btns">
+                        <button class="btn btn-primary" id="next-step-btn" onclick="requestNextAction()">Next Activity</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: AI Insights Panel -->
+            <div class="stats-panel">
+                <div class="panel-card webcam-panel">
+                    <h3><i class="fas fa-camera"></i> Live Analysis</h3>
+                    <div class="webcam-container">
+                        <video id="webcam" autoplay playsinline muted></video>
+                        <canvas id="webcam-canvas" style="display:none;"></canvas>
+                    </div>
+                    <p class="small text-muted" style="font-size: 0.8rem; margin-top:0.5rem; text-align:center;">Concentration tracking active.</p>
+                </div>
+
+                <div class="panel-card">
+                    <h3><i class="fas fa-robot"></i> AI Insights</h3>
+                    <div class="engagement-meter">
+                        <label>Real-time Engagement</label>
+                        <div class="meter-bar">
+                            <div class="meter-fill" id="engagement-fill" style="width: 50%;"></div>
+                        </div>
+                        <span id="engagement-text">50% Detected</span>
+                    </div>
+                    <p class="ai-suggestion" id="ai-status">The AI is analyzing your behavioral patterns to optimize the curriculum.</p>
+                </div>
+
+                <div class="panel-card">
+                    <h3><i class="fas fa-chart-line"></i> Session Trend</h3>
+                    <canvas id="sessionChart" height="200"></canvas>
+                </div>
+
+                <div class="panel-card mini-stats">
+                    <div class="stat">
+                        <span class="label">Knowledge Gain</span>
+                        <span class="value" id="knowledge-gain">+0%</span>
+                    </div>
+                    <div class="stat">
+                        <span class="label">Reward Score</span>
+                        <span class="value" id="reward-score">0.0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+    let state = [0.5, 50.0, 0.0, 0.5];
+    let chart;
+    let engagementHistory = [50];
+    let timeSteps = [0];
+    let currentTimeSteps = 0;
+
+    function initChart() {
+        const ctx = document.getElementById('sessionChart').getContext('2d');
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: timeSteps,
+                datasets: [{
+                    label: 'Engagement %',
+                    data: engagementHistory,
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    let latestVisualScore = 0.5;
+
+    async function initWebcam() {
+        const video = document.getElementById('webcam');
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+            
+            // Start capturing frames every 3 seconds
+            setInterval(captureAndAnalyzeFrame, 3000);
+        } catch (err) {
+            console.error("Error accessing webcam: ", err);
+            document.getElementById('ai-status').innerText = "Webcam access denied. Using simulated engagement.";
+        }
+    }
+
+    async function captureAndAnalyzeFrame() {
+        const video = document.getElementById('webcam');
+        const canvas = document.getElementById('webcam-canvas');
+        if (!video.videoWidth) return;
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        const dataURL = canvas.toDataURL('image/jpeg', 0.8);
+        
+        try {
+            const response = await fetch('/api/analyze_frame', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({image: dataURL})
+            });
+            const data = await response.json();
+            if (data.engagement !== undefined) {
+                latestVisualScore = data.engagement;
+                
+                // Update UI visually
+                const engPercent = Math.round(latestVisualScore * 100);
+                document.getElementById('engagement-fill').style.width = engPercent + "%";
+                document.getElementById('engagement-text').innerText = engPercent + "% Detected (Live)";
+            }
+        } catch (e) {
+            console.error("Frame analysis failed", e);
+        }
+    }
+
+    async function requestNextAction() {
+        document.getElementById('ai-status').innerText = "AI Agent is selecting the optimal activity...";
+        const response = await fetch('/api/action', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({state: state})
+        });
+        const data = await response.json();
+        const actionIdx = data.action_idx;
+        const actionName = data.action_name;
+
+        document.getElementById('current-action').innerText = actionName;
+        document.getElementById('content-title').innerText = "Now Viewing: " + actionName;
+        
+        // Simulate UI change based on action
+        if (actionName.includes("Quiz")) {
+            document.getElementById('video-placeholder').style.display = 'none';
+            document.getElementById('video-embed').style.display = 'none';
+            document.getElementById('quiz-container').style.display = 'block';
+        } else {
+            document.getElementById('video-placeholder').style.display = 'none';
+            document.getElementById('video-embed').style.display = 'block';
+            document.getElementById('quiz-container').style.display = 'none';
+            
+            let videoUrl = actionName.includes("Lecture") ? "{{ url_for('static', filename='videos/1.mp4') }}" : "{{ url_for('static', filename='videos/2.mp4') }}";
+            document.getElementById('video-source').src = videoUrl;
+            document.getElementById('video-embed').load();
+            document.getElementById('video-embed').play();
+        }
+
+        // Logic for auto-stepping
+        if (!actionName.includes("Quiz")) {
+            setTimeout(() => submitFeedback(latestVisualScore, state[1] + 1), 3000);
+        }
+    }
+
+    async function submitFeedback(eng, score) {
+        const response = await fetch('/api/step', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                action_idx: 0, // Simplified for UI
+                state: state,
+                engagement: eng,
+                score: score,
+                time: Math.random() * 0.2
+            })
+        });
+        const data = await response.json();
+        state = data.next_state;
+        
+        // Update UI
+        const engPercent = Math.round(data.visual_score * 100);
+        document.getElementById('engagement-fill').style.width = engPercent + "%";
+        document.getElementById('engagement-text').innerText = engPercent + "% Detected";
+        document.getElementById('reward-score').innerText = data.reward.toFixed(1);
+        document.getElementById('knowledge-gain').innerText = "+" + (state[1] - 50).toFixed(0) + "%";
+
+        // Update Chart
+        currentTimeSteps++;
+        timeSteps.push(currentTimeSteps);
+        engagementHistory.push(engPercent);
+        if(timeSteps.length > 10) { timeSteps.shift(); engagementHistory.shift(); }
+        chart.update();
+
+        document.getElementById('ai-status').innerText = "Learner state updated. Policy reinforced.";
+    }
+
+    window.onload = () => {
+        initChart();
+        initWebcam();
+        requestNextAction();
+    };
+</script>
+
+<style>
+.webcam-container { width: 100%; border-radius: 1rem; overflow: hidden; background: #000; border: 1px solid var(--glass-border); aspect-ratio: 4/3; }
+#webcam { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.learning-section { padding: 4rem 0; }
+.learning-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+.content-panel { background: var(--bg-card); border-radius: 1.5rem; padding: 2rem; border: 1px solid var(--glass-border); }
+.panel-header { margin-bottom: 2rem; }
+.status-badge { background: var(--glass); color: var(--accent); padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.8rem; border: 1px solid var(--accent); margin-bottom: 1rem; display: inline-block; }
+.video-placeholder { height: 400px; background: var(--bg-dark); border-radius: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; color: var(--text-muted); }
+.bounce { animation: bounce 2s infinite; font-size: 4rem; color: var(--primary); }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.stats-panel { display: flex; flex-direction: column; gap: 1.5rem; }
+.panel-card { background: var(--bg-card); border-radius: 1.5rem; padding: 1.5rem; border: 1px solid var(--glass-border); }
+.engagement-meter { margin: 1.5rem 0; }
+.meter-bar { height: 12px; background: var(--bg-dark); border-radius: 10px; overflow: hidden; margin: 0.5rem 0; }
+.meter-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+.mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: center; }
+.stat .label { display: block; font-size: 0.8rem; color: var(--text-muted); }
+.stat .value { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+</style>
+{% endblock %}
